@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, max-scale=1.0, user-scalable=no">
+  <title>Dashboard - Bon-Drucker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
+    body {
+      background-color: #ffffff;
+      color: #111;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    body, body * {
+      font-family: 'DotGothic16', sans-serif !important;
+    }
+    
+    .wrapper {
+      max-width: 900px;
+      width: 100%;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+      width: 100%;
+      padding: 20px;
+    }
+    
+    .login-card {
+      max-width: 380px;
+      width: 100%;
+    }
+    
+    /* --- RECEIPT STYLE CARD --- */
+    .receipt-card-wrapper {
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.28));
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .receipt-card {
+      background: #ffffff;
+      position: relative;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      color: #111;
+
+      /* Webkit mask properties for CSS mask compatibility in Chrome/Safari */
+      -webkit-mask-image: 
+        url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cG9seWdvbiBwb2ludHM9IjAsOCAxLDggNSw0IDksOCAxMCw4IiBmaWxsPSJibGFjayIvPjwvc3ZnPg=='),
+        url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cG9seWdvbiBwb2ludHM9IjAsMCAxLDAgNSw0IDksMCAxMCwwIiBmaWxsPSJibGFjayIvPjwvc3ZnPg=='),
+        linear-gradient(black, black);
+      -webkit-mask-size: 
+        10px 8px, 
+        10px 8px, 
+        100% calc(100% - 16px);
+      -webkit-mask-position: 
+        top left, 
+        bottom left, 
+        center;
+      -webkit-mask-repeat: 
+        repeat-x, 
+        repeat-x, 
+        no-repeat;
+
+      /* Standard mask properties for other browsers */
+      mask-image: 
+        url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cG9seWdvbiBwb2ludHM9IjAsOCAxLDggNSw0IDksOCAxMCw4IiBmaWxsPSJibGFjayIvPjwvc3ZnPg=='),
+        url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI4Ij48cG9seWdvbiBwb2ludHM9IjAsMCAxLDAgNSw0IDksMCAxMCwwIiBmaWxsPSJibGFjayIvPjwvc3ZnPg=='),
+        linear-gradient(black, black);
+      mask-size: 
+        10px 8px, 
+        10px 8px, 
+        100% calc(100% - 16px);
+      mask-position: 
+        top left, 
+        bottom left, 
+        center;
+      mask-repeat: 
+        repeat-x, 
+        repeat-x, 
+        no-repeat;
+    }
+    
+    .dashed-divider {
+      border-top: 1.5px dashed #111;
+      margin: 14px 0;
+      width: 100%;
+    }
+    
+    /* --- INPUTS & BUTTONS --- */
+    .receipt-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      border: 2px solid #111;
+      background: transparent;
+      color: #111;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    
+    .receipt-input:focus {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    
+    .receipt-btn {
+      background: #111;
+      color: #fafaf7;
+      border: 2px solid #111;
+      padding: 12px 14px;
+      width: 100%;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+      margin-top: 8px;
+    }
+    
+    .receipt-btn:active:not(:disabled) {
+      background: #333;
+      border-color: #333;
+    }
+    
+    .receipt-btn:disabled {
+      background: #ccc;
+      border-color: #ccc;
+      color: #777;
+      cursor: not-allowed;
+    }
+    
+    .receipt-btn-secondary {
+      background: transparent;
+      color: #111;
+      border: 2px dashed #111;
+    }
+    
+    .receipt-btn-secondary:active {
+      background: #111;
+      color: #fafaf7;
+    }
+    
+    .receipt-btn-danger {
+      background: transparent;
+      color: #c00;
+      border: 2px solid #c00;
+    }
+    
+    .receipt-btn-danger:active {
+      background: #c00;
+      color: #fafaf7;
+    }
+
+    /* --- LOG CONSOLE --- */
+    .receipt-log-console {
+      background: transparent;
+      border: 2px solid #111;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 11px;
+      overflow-y: auto;
+      height: 180px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-transform: uppercase;
+      text-align: left;
+    }
+    
+    .receipt-log-entry {
+      line-height: 1.3;
+      border-bottom: 1px dotted rgba(0, 0, 0, 0.12);
+      padding-bottom: 4px;
+      word-break: break-all;
+    }
+    
+    .receipt-log-entry.error { font-weight: bold; color: #b00; }
+    .receipt-log-entry.success { font-weight: bold; }
+    .receipt-log-entry.info { color: #555; }
+    
+    /* --- STATUS INDICATORS --- */
+    #statusDot {
+      font-size: 14px;
+      line-height: 1;
+      color: #b00;
+    }
+    
+    #statusDot.active {
+      color: #090;
+      text-shadow: 0 0 4px rgba(0, 150, 0, 0.5);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- RECEIPT THEMED TOASTS --- */
+    .toast-container {
+      width: 100% !important;
+      max-width: 410px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+    }
+
+    .toast {
+      background: #ffffff !important;
+      border: 2px dashed #111 !important;
+      border-radius: 0 !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2) !important;
+      color: #111 !important;
+      font-family: 'DotGothic16', sans-serif !important;
+      font-size: 11px !important;
+      font-weight: bold !important;
+      text-transform: uppercase !important;
+      width: 90% !important;
+      max-width: 360px !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
+    }
+
+    /* --- MODAL POPUP SYSTEM --- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+      backdrop-filter: blur(2px);
+    }
+    
+    .modal-content {
+      max-width: 450px;
+      width: 100%;
+      position: relative;
+      animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Passwort Einstellungen Card (Popup Modal) -->
+  <div id="securityPanel" class="modal-overlay hidden">
+    <div class="receipt-card-wrapper modal-content">
+      <div class="receipt-card">
+        <div style="font-size: 14px; font-weight: 800; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span>* PASSWORT SETUP *</span>
+          <button class="receipt-btn receipt-btn-secondary" id="closeSecurityBtn" style="width: auto; padding: 4px 10px; font-size: 10px; margin-top: 0; cursor: pointer;">SCHLIESSEN</button>
+        </div>
+        <div style="font-size: 10px; color: #555; text-align: left; margin-bottom: 12px;">HIER KANNST DU DAS DASHBOARD-PASSWORT AENDERN.</div>
+        
+        <div style="margin-bottom: 14px; text-align: left;">
+          <label style="font-weight: bold; font-size: 11px;">NEUES PASSWORT:</label>
+          <input type="password" id="newPassInput" class="receipt-input" placeholder="NEUES PASSWORT EINGEBEN">
+        </div>
+        
+        <button class="receipt-btn" id="savePasswordBtn">PASSWORT SPEICHERN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Grid Wrapper -->
+  <div class="wrapper">
+    <!-- Centered Header with Settings Gear Button -->
+    <div style="text-align: center; color: #18181b; margin-top: 20px; margin-bottom: 10px; position: relative;">
+      <!-- Logout Button (Only shown when logged in) -->
+      <button id="logoutBtn" class="hidden" style="position: absolute; left: 10px; top: 4px; background: transparent; border: none; cursor: pointer; outline: none; padding: 4px; font-family: 'DotGothic16', sans-serif; font-size: 11px; font-weight: bold; color: #ff3b30; text-transform: uppercase; letter-spacing: 0.5px;" title="Abmelden">
+        [ LOGOUT ]
+      </button>
+
+      <div style="font-size: 24px; font-weight: 800; letter-spacing: 2px;">* BON-KAMERA *</div>
+      <div style="font-size: 11px; margin-top: 6px; color: #52525b; letter-spacing: 1px;">DASHBOARD CONTROL TERMINAL</div>
+      
+      <!-- Settings Gear icon to toggle password settings (Only shown when logged in) -->
+      <button id="toggleSecurityBtn" class="hidden" style="position: absolute; right: 10px; top: 4px; background: transparent; border: none; cursor: pointer; outline: none; padding: 4px; display: flex; align-items: center; justify-content: center; color: #111;" title="Passwort ändern">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+    
+    <!-- Hidden divider for compatibility -->
+    <div id="headerStatusDivider" class="hidden"></div>
+
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+      <div class="receipt-card-wrapper login-card">
+        <div class="receipt-card">
+          <div style="font-size: 16px; font-weight: 800; text-align: center;">* ADMIN LOGIN *</div>
+          <div style="font-size: 10px; color: #555; text-align: center; margin-top: 4px;">PASSWORT ERFORDERLICH</div>
+          
+          <div class="dashed-divider"></div>
+          
+          <div style="text-align: left; margin-bottom: 12px;">
+            <label style="font-weight: bold; font-size: 11px;">PASSWORT:</label>
+            <input type="password" id="passwordInput" class="receipt-input" placeholder="••••••••" value="">
+          </div>
+          
+          <button class="receipt-btn" id="loginBtn">EINLOGGEN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel Section -->
+    <div id="adminPanel" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+      
+      <!-- Connection Status with dark text -->
+      <div id="headerStatus" style="display: flex; justify-content: space-between; color: #18181b; font-size: 11px; padding: 0 10px; margin-bottom: -10px;">
+        <span>STATUS: <span id="statusText">VERBINDE...</span></span>
+        <span>ONLINE: <span id="statusDot">●</span></span>
+      </div>
+
+
+
+      <div class="grid">
+        
+        <!-- Beleg 1: Drucker Einstellungen -->
+        <div class="receipt-card-wrapper">
+          <div class="receipt-card">
+            <div style="font-size: 14px; font-weight: 800; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px;">1. DRUCKER SETUP</div>
+            
+            <div style="margin-bottom: 10px; text-align: left;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label style="font-weight: bold; font-size: 11px; margin-bottom: 0;">DRUCKER IP-ADRESSE:</label>
+                <button id="scanNetworkBtn" class="receipt-btn receipt-btn-secondary" style="width: auto; margin-top: 0; padding: 2px 8px; font-size: 10px; font-family: inherit; font-weight: bold; cursor: pointer;">SCAN</button>
+              </div>
+              <input type="text" id="ipInput" class="receipt-input" style="margin-top: 0;" placeholder="Z.B. 192.168.178.176">
+            </div>
+            
+            <!-- Scan Results Area -->
+            <div id="scanResultContainer" class="hidden" style="margin-top: 8px; margin-bottom: 12px; border: 2px dashed #111; padding: 10px; text-align: left; background: rgba(0,0,0,0.02);">
+              <div style="font-size: 10px; font-weight: bold; margin-bottom: 6px;">SUCHERGEBNISSE:</div>
+              <div id="scanStatus" style="font-size: 10px; color: #555; margin-bottom: 6px;">SUCHE LAEUFT... BITTE WARTEN...</div>
+              <select id="scanSelect" class="receipt-input" style="margin-top: 4px; display: none;">
+                <option value="">-- DRUCKER AUSWÄHLEN --</option>
+              </select>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+              <div style="flex: 1; text-align: left;">
+                <label style="font-weight: bold; font-size: 11px;">PORT:</label>
+                <input type="number" id="portInput" class="receipt-input" placeholder="9100">
+              </div>
+              <div style="flex: 1; text-align: left;">
+                <label style="font-weight: bold; font-size: 11px;">BREITE(MM):</label>
+                <input type="number" id="paperWidthInput" class="receipt-input" placeholder="80">
+              </div>
+              <div style="flex: 1; text-align: left;">
+                <label style="font-weight: bold; font-size: 11px;">DPI:</label>
+                <input type="number" id="dpiInput" class="receipt-input" placeholder="203">
+              </div>
+            </div>
+            
+            <div id="calcWidthDisplay" style="font-size: 10px; color: #555; text-align: left; margin-bottom: 12px;">
+              BERECHNETE BREITE: <span id="calcWidthText" style="font-weight: bold; text-decoration: underline;">---</span> PX
+            </div>
+            
+            <button class="receipt-btn" id="saveSettingsBtn" style="margin-top: 14px;">SPEICHERN</button>
+          </div>
+        </div>
+
+        <!-- Beleg 2: Test & Aktionen -->
+        <div class="receipt-card-wrapper">
+          <div class="receipt-card" style="display: flex; flex-direction: column; min-height: 100%;">
+            <div style="font-size: 14px; font-weight: 800; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px;">2. TEST & DRUCK</div>
+            
+            <div style="margin-bottom: 10px; text-align: left;">
+              <label style="font-weight: bold; font-size: 11px;">TEST-TEXT FUER BON:</label>
+              <textarea id="testTextInput" class="receipt-input" rows="4" style="resize: none;" placeholder="TEXT AUF DEM BON..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+              <button class="receipt-btn receipt-btn-secondary" id="fillTestBtn" style="flex: 1;">BEFUELLEN</button>
+              <button class="receipt-btn" id="testPrintBtn" style="flex: 2;">TEST DRUCKEN</button>
+            </div>
+            
+            <div style="flex-grow: 1; min-height: 20px;"></div>
+          </div>
+        </div>
+
+        <!-- Beleg 3: Kamera Verbindung -->
+        <div class="receipt-card-wrapper">
+          <div class="receipt-card" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+            <div style="font-size: 14px; font-weight: 800; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px; width: 100%;">3. KAMERA VERBINDUNG</div>
+            
+            <div style="font-size: 10px; color: #555; margin-bottom: 12px; text-align: left; width: 100%;">SCANNEN, UM HANDY ALS STATION ZU VERWENDEN:</div>
+            
+            <div style="border: 2px dashed #111; padding: 10px; background: #ffffff; display: inline-block; margin-bottom: 14px;">
+              <img id="qrImage" width="160" height="160" style="display: block;" alt="VERBINDUNGS QR-CODE">
+            </div>
+            
+            <div style="font-size: 9px; font-weight: bold; word-break: break-all; margin-bottom: 14px; text-transform: none; text-decoration: underline; width: 100%;" id="cameraUrlText">
+              LADE URL...
+            </div>
+            
+            <button class="receipt-btn receipt-btn-secondary" id="openCameraBtn" style="margin-top: auto; width: 100%;">KAMERA OEFFNEN</button>
+            <button class="receipt-btn" id="printQrBtn" style="margin-top: 8px; width: 100%;">QR-CODE DRUCKEN</button>
+          </div>
+        </div>
+
+        <!-- Beleg 4: System-Protokoll -->
+        <div class="receipt-card-wrapper log-panel">
+          <div class="receipt-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px;">
+              <span style="font-size: 14px; font-weight: 800;">4. SYSTEM-PROTOKOLL</span>
+              <button class="receipt-btn receipt-btn-secondary" id="refreshLogsBtn" style="width: auto; padding: 4px 10px; font-size: 10px; margin-top: 0;">REFRESH</button>
+            </div>
+            
+            <div class="receipt-log-console" id="logConsole">
+              <div class="receipt-log-entry info">KEINE PROTOKOLLE GELADEN.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('bon_kamera_token');
+    
+    // UI Elements
+    const loginSection = document.getElementById('loginSection');
+    const adminPanel = document.getElementById('adminPanel');
+    const securityPanel = document.getElementById('securityPanel');
+    const headerStatus = document.getElementById('headerStatus');
+    const headerStatusDivider = document.getElementById('headerStatusDivider');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const logConsole = document.getElementById('logConsole');
+    
+    // Inputs
+    const passwordInput = document.getElementById('passwordInput');
+    const ipInput = document.getElementById('ipInput');
+    const portInput = document.getElementById('portInput');
+    const paperWidthInput = document.getElementById('paperWidthInput');
+    const dpiInput = document.getElementById('dpiInput');
+    const calcWidthText = document.getElementById('calcWidthText');
+    const newPassInput = document.getElementById('newPassInput');
+    const testTextInput = document.getElementById('testTextInput');
+
+    // Scanner UI Elements
+    const scanNetworkBtn = document.getElementById('scanNetworkBtn');
+    const scanResultContainer = document.getElementById('scanResultContainer');
+    const scanStatus = document.getElementById('scanStatus');
+    const scanSelect = document.getElementById('scanSelect');
+
+    // Prefill saved password from localStorage or fallback to default 'schreiber'
+    const savedPassword = localStorage.getItem('bon_kamera_saved_password') || 'schreiber';
+    passwordInput.value = savedPassword;
+
+    function updateCalcWidth() {
+      const mm = parseFloat(paperWidthInput.value) || 80;
+      const dpi = parseFloat(dpiInput.value) || 203;
+      const px = Math.floor((mm / 25.4) * dpi);
+      calcWidthText.innerText = px;
+    }
+    paperWidthInput.addEventListener('input', updateCalcWidth);
+    dpiInput.addEventListener('input', updateCalcWidth);
+    
+    // Buttons
+    const loginBtn = document.getElementById('loginBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const savePasswordBtn = document.getElementById('savePasswordBtn');
+    const testPrintBtn = document.getElementById('testPrintBtn');
+    const fillTestBtn = document.getElementById('fillTestBtn');
+    const refreshLogsBtn = document.getElementById('refreshLogsBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    
+    const toggleSecurityBtn = document.getElementById('toggleSecurityBtn');
+    const closeSecurityBtn = document.getElementById('closeSecurityBtn');
+
+    // QR Code Widget Elements
+    const qrImage = document.getElementById('qrImage');
+    const cameraUrlText = document.getElementById('cameraUrlText');
+    const openCameraBtn = document.getElementById('openCameraBtn');
+    const printQrBtn = document.getElementById('printQrBtn');
+
+    // Toast function
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerText = message;
+      container.appendChild(toast);
+      
+      // trigger reflow
+      toast.offsetHeight;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Auth validation check
+    async function checkAuth() {
+      if (!token) {
+        showLogin();
+        return false;
+      }
+      try {
+        const res = await fetch('/api/config', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          showAdmin();
+          loadConfigData();
+          startStatusPolling();
+          return true;
+        } else {
+          localStorage.removeItem('bon_kamera_token');
+          token = null;
+          showLogin();
+          return false;
+        }
+      } catch (err) {
+        showToast('Verbindungsfehler zum Server', 'error');
+        showLogin();
+        return false;
+      }
+    }
+
+    function showLogin() {
+      loginSection.classList.remove('hidden');
+      adminPanel.classList.add('hidden');
+      securityPanel.classList.add('hidden');
+      headerStatus.classList.add('hidden');
+      headerStatusDivider.classList.add('hidden');
+      toggleSecurityBtn.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+    }
+
+    function showAdmin() {
+      loginSection.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+      headerStatus.classList.remove('hidden');
+      headerStatusDivider.classList.remove('hidden');
+      toggleSecurityBtn.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+    }
+
+    // Toggle security panel modal popup
+    toggleSecurityBtn.addEventListener('click', () => {
+      securityPanel.classList.remove('hidden');
+    });
+
+    closeSecurityBtn.addEventListener('click', () => {
+      securityPanel.classList.add('hidden');
+    });
+
+    // Close modal when clicking outside the content box
+    securityPanel.addEventListener('click', (e) => {
+      if (e.target === securityPanel) {
+        securityPanel.classList.add('hidden');
+      }
+    });
+
+    // Login Action
+    loginBtn.addEventListener('click', async () => {
+      const password = passwordInput.value;
+      if (!password) return showToast('Bitte Passwort eingeben', 'error');
+      
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          token = data.token;
+          localStorage.setItem('bon_kamera_token', token);
+          localStorage.setItem('bon_kamera_saved_password', password);
+          showToast('Erfolgreich eingeloggt', 'success');
+          showAdmin();
+          loadConfigData();
+          startStatusPolling();
+        } else {
+          showToast(data.error || 'Fehler beim Login', 'error');
+        }
+      } catch (err) {
+        showToast('Serverfehler beim Login', 'error');
+      }
+    });
+
+    // Load Configuration Data
+    async function loadConfigData() {
+      try {
+        const res = await fetch('/api/config', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const configData = await res.json();
+          ipInput.value = configData.printerIp;
+          portInput.value = configData.printerPort;
+          paperWidthInput.value = configData.paperWidthMm;
+          dpiInput.value = configData.printerDpi;
+          updateCalcWidth();
+          
+          // Populate QR Code connection widget
+          if (configData.qrCodeDataUrl) {
+            qrImage.src = configData.qrCodeDataUrl;
+          }
+          if (configData.cameraUrl) {
+            cameraUrlText.innerText = configData.cameraUrl;
+            
+            // Set button to open in a new tab
+            openCameraBtn.onclick = () => {
+              window.open(configData.cameraUrl, '_blank');
+            };
+          }
+        }
+      } catch (err) {
+        showToast('Fehler beim Laden der Einstellungen', 'error');
+      }
+    }
+
+    // Save Settings
+    saveSettingsBtn.addEventListener('click', async () => {
+      const payload = {
+        printerIp: ipInput.value,
+        printerPort: portInput.value,
+        paperWidthMm: paperWidthInput.value,
+        printerDpi: dpiInput.value
+      };
+      
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message, 'success');
+          loadConfigData();
+        } else {
+          showToast(data.error || 'Fehler beim Speichern', 'error');
+        }
+      } catch (err) {
+        showToast('Verbindungsfehler beim Speichern', 'error');
+      }
+    });
+
+    // Network scan action
+    scanNetworkBtn.addEventListener('click', async () => {
+      scanResultContainer.classList.remove('hidden');
+      scanStatus.innerText = 'SUCHE LÄUFT... BITTE WARTEN...';
+      scanStatus.style.display = 'block';
+      scanSelect.style.display = 'none';
+      scanNetworkBtn.disabled = true;
+      scanNetworkBtn.innerText = 'SUCHE...';
+      
+      try {
+        const res = await fetch('/api/scan-printers', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) {
+          throw new Error('Scan fehlgeschlagen');
+        }
+        
+        const data = await res.json();
+        if (data.success && data.printers && data.printers.length > 0) {
+          scanStatus.innerText = `GEFUNDENE DRUCKER (${data.printers.length}):`;
+          
+          // Clear and fill select options
+          scanSelect.innerHTML = '<option value="">-- DRUCKER AUSWÄHLEN --</option>';
+          data.printers.forEach(printer => {
+            const opt = document.createElement('option');
+            opt.value = printer.ip;
+            opt.innerText = `${printer.ip} - ${printer.name}`;
+            scanSelect.appendChild(opt);
+          });
+          
+          scanSelect.style.display = 'block';
+          showToast(`Scan abgeschlossen: ${data.printers.length} Drucker gefunden.`, 'success');
+        } else {
+          scanStatus.innerText = 'KEINE DRUCKER IM NETZWERK GEFUNDEN (PORT 9100).';
+          showToast('Keine Drucker gefunden.', 'info');
+        }
+      } catch (err) {
+        scanStatus.innerText = 'FEHLER BEIM DRUCKER-SCAN.';
+        showToast('Fehler beim Netzwerk-Scan', 'error');
+      } finally {
+        scanNetworkBtn.disabled = false;
+        scanNetworkBtn.innerText = 'SCAN';
+      }
+    });
+
+    // Populate IP from selection
+    scanSelect.addEventListener('change', () => {
+      if (scanSelect.value) {
+        ipInput.value = scanSelect.value;
+        showToast(`IP ${scanSelect.value} übernommen.`, 'success');
+        scanResultContainer.classList.add('hidden');
+      }
+    });
+
+    savePasswordBtn.addEventListener('click', async () => {
+      const newPassword = newPassInput.value;
+      if (newPassword.trim() === '') {
+        return showToast('Bitte ein gültiges Passwort eingeben', 'error');
+      }
+      
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ dashboardPassword: newPassword })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Passwort erfolgreich geändert', 'success');
+          localStorage.setItem('bon_kamera_saved_password', newPassword);
+          passwordInput.value = newPassword;
+          newPassInput.value = '';
+          securityPanel.classList.add('hidden');
+        } else {
+          showToast(data.error || 'Fehler beim Speichern', 'error');
+        }
+      } catch (err) {
+        showToast('Verbindungsfehler beim Passwort-Speichern', 'error');
+      }
+    });
+
+    // Print QR connection slip
+    printQrBtn.addEventListener('click', async () => {
+      printQrBtn.disabled = true;
+      try {
+        const res = await fetch('/api/print-qr', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message, 'success');
+        } else {
+          showToast(data.error || 'Druckfehler', 'error');
+        }
+      } catch (err) {
+        showToast('Verbindungsfehler beim QR-Druck', 'error');
+      } finally {
+        printQrBtn.disabled = false;
+      }
+    });
+
+    // Fill standard text
+    fillTestBtn.addEventListener('click', () => {
+      testTextInput.value = "=== BON-KAMERA STANDALONE ===\n\nVerbindungstest erfolgreich!\n\nDruckbreite: " + (calcWidthText.innerText || "616") + " px\nIP: " + (ipInput.value || "192.168.178.176") + "\n\nZeit: " + new Date().toLocaleTimeString('de-DE');
+    });
+
+    // Test print
+    testPrintBtn.addEventListener('click', async () => {
+      const text = testTextInput.value;
+      if (!text) return showToast('Bitte Test-Text eingeben oder Standard-Text befüllen.', 'error');
+      
+      testPrintBtn.disabled = true;
+      try {
+        const res = await fetch('/api/test-print', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message, 'success');
+        } else {
+          showToast(data.error || 'Druckfehler', 'error');
+        }
+      } catch (err) {
+        showToast('Verbindungsfehler beim Drucken', 'error');
+      } finally {
+        testPrintBtn.disabled = false;
+      }
+    });
+
+    // Load Logs
+    async function loadLogs() {
+      if (!token) return;
+      try {
+        const res = await fetch('/api/logs', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const logsData = await res.json();
+          logConsole.innerHTML = '';
+          if (logsData.length === 0) {
+            logConsole.innerHTML = '<div class="receipt-log-entry info">Keine Protokolleinträge vorhanden.</div>';
+            return;
+          }
+          logsData.forEach(l => {
+            const entry = document.createElement('div');
+            entry.className = `receipt-log-entry ${l.type}`;
+            const time = new Date(l.timestamp).toLocaleTimeString('de-DE');
+            entry.innerText = `[${time}] ${l.message}`;
+            logConsole.appendChild(entry);
+          });
+          // Scroll to bottom
+          logConsole.scrollTop = logConsole.scrollHeight;
+        }
+      } catch (err) {
+        console.error('Failed to load logs');
+      }
+    }
+
+    refreshLogsBtn.addEventListener('click', loadLogs);
+
+    // Status polling
+    let pollingInterval = null;
+    function startStatusPolling() {
+      if (pollingInterval) clearInterval(pollingInterval);
+      loadLogs();
+      updateStatus();
+      pollingInterval = setInterval(() => {
+        updateStatus();
+        loadLogs();
+      }, 5000);
+    }
+
+    async function updateStatus() {
+      if (!token) return;
+      try {
+        const res = await fetch('/api/status', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.printerOnline) {
+            statusDot.classList.add('active');
+            if (data.isPrinting) {
+              statusText.innerText = `DRUCKT (WAIT: ${data.queueLength})`;
+            } else {
+              statusText.innerText = `BEREIT (${data.printerIp})`;
+            }
+          } else {
+            statusDot.classList.remove('active');
+            statusText.innerText = `KEINE VERBINDUNG (${data.printerIp})`;
+          }
+        } else {
+          statusDot.classList.remove('active');
+          statusText.innerText = 'SERVERFEHLER';
+        }
+      } catch (err) {
+        statusDot.classList.remove('active');
+        statusText.innerText = 'OFFLINE';
+      }
+    }
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('bon_kamera_token');
+      token = null;
+      if (pollingInterval) clearInterval(pollingInterval);
+      showLogin();
+      showToast('Abgemeldet', 'info');
+    });
+
+    // Synchronous pre-auth check to avoid UI flashing for logged in users
+    if (token) {
+      showAdmin();
+      statusText.innerText = "VERIFIZIERE SESSION...";
+    } else {
+      showLogin();
+    }
+
+    // Trigger validation check on load
+    checkAuth();
+  </script>
+</body>
+</html>

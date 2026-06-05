@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, max-scale=1.0, user-scalable=no">
+  <title>Kamera - Bon-Drucker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
+    body {
+      background-color: #0c0c0e;
+      color: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    /* --- THE ENTIRE PAGE IS A WHITE RECEIPT --- */
+    .receipt-page {
+      background: #fafaf7;
+      width: 100%;
+      max-width: 410px;
+      height: 100vh;
+      height: 100dvh;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+      position: relative;
+      padding: 24px 20px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      font-size: 14px;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .receipt-page, .receipt-page *,
+    #privacyModal, #privacyModal *,
+    #selectionModal, #selectionModal * {
+      font-family: 'DotGothic16', sans-serif !important;
+    }
+    
+    .receipt-input {
+      font-size: 14px !important;
+      padding: 8px 10px !important;
+    }
+
+    /* Zig-zag top & bottom cutouts */
+    .receipt-page::before, .receipt-page::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background-size: 10px 10px;
+      z-index: 5;
+    }
+    
+    .receipt-page::before {
+      top: 0;
+      background-image: linear-gradient(135deg, #0c0c0e 45%, transparent 46%), 
+                        linear-gradient(225deg, #0c0c0e 45%, transparent 46%);
+      background-position: 0 0;
+    }
+    
+    .receipt-page::after {
+      bottom: 0;
+      background-image: linear-gradient(45deg, #0c0c0e 45%, transparent 46%), 
+                        linear-gradient(-45deg, #0c0c0e 45%, transparent 46%);
+      background-position: 0 100%;
+    }
+
+    /* Torn edge classes for other elements */
+    .torn-top, .torn-bottom {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background-size: 10px 10px;
+      z-index: 5;
+    }
+
+    .torn-top {
+      top: -8px;
+      background-image: linear-gradient(135deg, transparent 45%, #fafaf7 46%), 
+                        linear-gradient(225deg, transparent 45%, #fafaf7 46%);
+      background-position: 0 0;
+    }
+
+    .torn-bottom {
+      bottom: -8px;
+      background-image: linear-gradient(45deg, transparent 45%, #fafaf7 46%), 
+                        linear-gradient(-45deg, transparent 45%, #fafaf7 46%);
+      background-position: 0 100%;
+    }
+    
+    .dashed-divider {
+      border-top: 1.5px dashed #111;
+      margin: 8px 0;
+      width: 100%;
+    }
+    
+    .receipt-image-container {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #fafaf7;
+      margin: 8px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    
+    canvas {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #fafaf7;
+      filter: contrast(1.1) brightness(0.95);
+      border: 1px dashed rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    
+    canvas.visible {
+      display: block;
+    }
+
+    #receiptPlaceholder {
+      border: 2px dashed #111;
+      padding: 24px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      background: rgba(0,0,0,0.01);
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hidden {
+      display: none !important;
+    }
+    
+    .modal-option {
+      font-family: 'DotGothic16', sans-serif;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fafaf7;
+      cursor: pointer;
+      padding: 10px 14px;
+      border: 2px dashed transparent;
+      text-align: center;
+      width: 100%;
+      text-transform: uppercase;
+      box-sizing: border-box;
+      transition: all 0.1s ease;
+    }
+    
+    .modal-option:active {
+      color: #111 !important;
+      background: #fafaf7;
+      border-color: #111;
+    }
+    
+    .modal-option.selected {
+      border-color: #fafaf7;
+      text-decoration: underline;
+    }
+    
+    .receipt-slider-bar {
+      width: 100%;
+      height: 4px;
+      background: #111;
+      outline: none;
+      -webkit-appearance: none;
+      margin: 10px 0;
+    }
+    
+    .receipt-slider-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #111;
+      border: 2px solid #fafaf7;
+      cursor: pointer;
+    }
+    
+    .print-btn-action {
+      background: transparent;
+      color: #111;
+      border: 2px dashed #111;
+      padding: 10px;
+      width: 100%;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+    }
+    
+    .print-btn-action:active {
+      background: #111;
+      color: #fafaf7;
+    }
+    
+    .print-btn-submit {
+      background: #111;
+      color: #fafaf7;
+      border: 2px solid #111;
+      padding: 12px;
+      width: 100%;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 15px;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+    }
+    
+    .print-btn-submit:active {
+      background: #333;
+      border-color: #333;
+    }
+    
+    .print-btn-submit:disabled {
+      background: #ccc;
+      border-color: #ccc;
+      color: #777;
+      cursor: not-allowed;
+    }
+    
+    /* --- RECEIPT THEMED TOASTS OVERRIDE --- */
+    .toast-container {
+      width: 100% !important;
+      max-width: 410px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+    }
+
+    .toast {
+      background: #ffffff !important;
+      border: 2px dashed #111 !important;
+      border-radius: 0 !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2) !important;
+      color: #111 !important;
+      font-family: 'DotGothic16', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: bold !important;
+      text-transform: uppercase !important;
+      width: 90% !important;
+      max-width: 360px !important;
+      text-align: center !important;
+    }
+    
+    /* --- THERMAL PRINTER ANIMATION EFFECTS --- */
+    @keyframes thermalPrintOut {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(-115%);
+      }
+    }
+    
+    .receipt-page {
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    
+    .receipt-page.printing {
+      animation: thermalPrintOut 1.2s linear forwards;
+      pointer-events: none;
+    }
+    
+    .receipt-page.hidden-fade {
+      opacity: 0;
+      transform: translateY(115%) !important;
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Entire Page is the Receipt -->
+  <div class="receipt-page">
+    <!-- Compact Header combining title and date/time -->
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-top: 5px;">
+      <span style="font-weight: 800; font-size: 14px; letter-spacing: 0.5px;">* BON-KAMERA *</span>
+      <span><span id="receiptDate">--.--.----</span> <span id="receiptTime">--:--</span></span>
+    </div>
+    
+    <div class="dashed-divider"></div>
+
+    <!-- Responsive Image Container -->
+    <input type="file" accept="image/*" capture="environment" id="fileInput" style="display: none;">
+    <div class="receipt-image-container">
+      <div id="receiptPlaceholder">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" style="color: #111; margin-bottom: 4px;">
+          <path d="M2 8h6V5h8v3h6v12H2V8z" />
+          <rect x="9" y="10" width="6" height="6" />
+          <rect x="18" y="10" width="1" height="1" fill="currentColor" stroke="none" />
+        </svg>
+        <div style="font-weight: 800; font-size: 12px; letter-spacing: 0.5px;">BILD WAEHLEN / AUFNEHMEN</div>
+        <div style="font-size: 10px; color: #555; margin-top: 2px;">TAP TO CAPTURE</div>
+      </div>
+      <canvas id="canvasElement"></canvas>
+    </div>
+
+    <div class="dashed-divider"></div>
+
+    <!-- Contrast / Brightness Control -->
+    <div style="width: 100%;">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: bold;">
+        <span>HELLER</span>
+        <span>HELLIGKEITS-SCHWELLE</span>
+        <span>DUNKLER</span>
+      </div>
+      <div id="sliderContainer" style="cursor: pointer;" title="Doppelklick zum Zurücksetzen">
+        <input type="range" min="0" max="255" value="128" class="receipt-slider-bar" id="thresholdSlider" style="margin: 6px 0;">
+      </div>
+    </div>
+
+    <!-- Side-by-Side Custom Buttons for settings -->
+    <div style="display: flex; gap: 8px; width: 100%; margin-top: 4px;">
+      <div style="flex: 1; text-align: left;">
+        <div style="font-size: 11px; font-weight: bold;">RASTERUNG:</div>
+        <div id="ditherSelectorBtn" class="receipt-input" style="margin-top: 2px; padding: 6px; font-size: 13px; cursor: pointer; text-align: center; border: 2px solid #111; background: transparent; font-weight: bold;">
+          FLOYD
+        </div>
+      </div>
+      <div style="flex: 1; text-align: left;">
+        <div style="font-size: 11px; font-weight: bold;">EFFEKT:</div>
+        <div id="effectSelectorBtn" class="receipt-input" style="margin-top: 2px; padding: 6px; font-size: 13px; cursor: pointer; text-align: center; border: 2px solid #111; background: transparent; font-weight: bold;">
+          NORMAL
+        </div>
+      </div>
+    </div>
+
+    <div class="dashed-divider"></div>
+
+    <!-- Compact Print / Action Buttons -->
+    <div style="display: flex; gap: 8px; width: 100%; margin-bottom: 2px;">
+      <button class="print-btn-action" id="newPhotoBtn" style="flex: 1; font-size: 12px; padding: 8px 2px;">BILD WECHSELN</button>
+      <button class="print-btn-submit" id="printBtn" style="flex: 2; padding: 8px 2px; font-size: 13px;" disabled>DRUCKEN</button>
+    </div>
+
+    <!-- Hidden metadata elements to prevent JS errors -->
+    <div style="display: none;">
+      <span id="receiptWidthText">616</span>
+      <span id="receiptDitherText">FLOYD</span>
+    </div>
+  </div>
+   <!-- Custom Selection Modal with blurred backdrop -->
+  <div id="selectionModal" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 12, 14, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 20px;">
+    <div id="modalTitle" style="font-family: 'DotGothic16', sans-serif; font-size: 15px; font-weight: 800; color: #fafaf7; margin-bottom: 24px; letter-spacing: 2px; text-transform: uppercase;">
+      WAEHLE RASTERUNG:
+    </div>
+    <div id="modalOptionsContainer" style="display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; max-width: 280px;">
+      <!-- Options injected dynamically -->
+    </div>
+    <div id="modalCloseBtn" style="font-family: 'DotGothic16', sans-serif; font-size: 13px; color: rgba(250,250,247,0.5); margin-top: 36px; cursor: pointer; text-decoration: underline; letter-spacing: 1px;">
+      [ ABBRECHEN ]
+    </div>
+  </div>
+
+  <!-- Privacy Info Modal -->
+  <div id="privacyModal" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 12, 14, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 20px;">
+    <div style="background: #fafaf7; width: 100%; max-width: 340px; padding: 30px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; font-family: 'DotGothic16', sans-serif; color: #111;">>
+      <!-- Real torn edges -->
+      <div class="torn-top"></div>
+      <div class="torn-bottom"></div>
+      
+      <div style="font-weight: 900; font-size: 18px; text-align: center; margin-bottom: 15px;">*** DATENSCHUTZ ***</div>
+      <div class="dashed-divider"></div>
+      <div style="font-size: 13px; line-height: 1.5; margin: 15px 0; text-align: left;">
+        - BILDER WERDEN NUR LOKAL VERARBEITET.<br>
+        - KEINE DAUERHAFTE SPEICHERUNG.<br>
+        - LOESCHUNG SOFORT NACH DEM DRUCK.<br>
+        - KEINE COOKIES / KEIN TRACKING.<br>
+        <br>
+        MIT DER NUTZUNG ERKLÄRST DU DICH EINVERSTANDEN, DASS DEIN FOTO ALS BON GEDRUCKT WIRD.
+      </div>
+      <div class="dashed-divider"></div>
+      <button id="privacyAcceptBtn" class="print-btn-submit" style="margin-top: 20px;">VERSTANDEN & START</button>
+    </div>
+  </div>
+
+  <script>
+    // Variables & settings
+    let printerWidth = 616;
+    let cameraEffect = 0; // 0 = Normal, 1 = Negativ, 2 = Spiegel-Zwilling, 3 = Fisheye-Wölbung
+    let effectCenterX = 0.5; // range 0.0 - 1.0 (relative)
+    let effectCenterY = 0.5; // range 0.0 - 1.0 (relative)
+    let isPrinting = false;
+    let isDithering = true;
+    let ditherAlgorithm = 'floyd';
+    let printThreshold = 128;
+    let uiPrintThreshold = 128;
+    let loadedImage = null;
+
+    const curvePoints = [{ x: 0, y: 0 }, { x: 64, y: 64 }, { x: 128, y: 128 }, { x: 192, y: 192 }, { x: 255, y: 255 }];
+
+    // UI Elements
+    const fileInput = document.getElementById('fileInput');
+    const uploadPlaceholder = document.getElementById('receiptPlaceholder');
+    const newPhotoBtn = document.getElementById('newPhotoBtn');
+    const canvas = document.getElementById('canvasElement');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const thresholdSlider = document.getElementById('thresholdSlider');
+    const printBtn = document.getElementById('printBtn');
+    const sliderContainer = document.getElementById('sliderContainer');
+
+    // Toast Notifications
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerText = message;
+      container.appendChild(toast);
+      
+      toast.offsetHeight; // force reflow
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Set Date & Time
+    function updateReceiptDateTime() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('receiptDate').innerText = dateStr;
+      document.getElementById('receiptTime').innerText = timeStr;
+    }
+    updateReceiptDateTime();
+
+    // Trigger file input
+    uploadPlaceholder.addEventListener('click', () => fileInput.click());
+    newPhotoBtn.addEventListener('click', () => fileInput.click());
+    canvas.addEventListener('click', () => {
+      if (cameraEffect !== 2 && cameraEffect !== 3) {
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImage = img;
+          uploadPlaceholder.style.display = 'none';
+          canvas.classList.add('visible');
+          printBtn.disabled = false;
+          updateReceiptDateTime();
+          renderPrintImageToCanvas(loadedImage, canvas);
+          showToast('Bild geladen. Passe Kontrast und Filter an!', 'success');
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Dithering & Canvas Rendering
+    function renderPrintImageToCanvas(sourceImage, targetCanvas) {
+      const targetCtx = targetCanvas.getContext('2d', { willReadFrequently: true });
+      if (!targetCtx) return;
+
+      const activeWidth = printerWidth;
+      const activeHeight = Math.round(printerWidth * 4 / 3); // Force 3:4 aspect ratio
+
+      const sourceWidth = sourceImage.videoWidth || sourceImage.width;
+      const sourceHeight = sourceImage.videoHeight || sourceImage.height;
+
+      if (!sourceWidth || !sourceHeight) return;
+
+      // Calculate center crop parameters (Cover)
+      let sx = 0;
+      let sy = 0;
+      let sWidth = sourceWidth;
+      let sHeight = sourceHeight;
+
+      const targetRatio = activeWidth / activeHeight;
+      const sourceRatio = sourceWidth / sourceHeight;
+
+      if (sourceRatio > targetRatio) {
+        // Source is wider than target: crop left and right
+        sWidth = sourceHeight * targetRatio;
+        sx = Math.floor((sourceWidth - sWidth) / 2);
+      } else {
+        // Source is taller than target: crop top and bottom
+        sHeight = sourceWidth / targetRatio;
+        sy = Math.floor((sourceHeight - sHeight) / 2);
+      }
+
+      targetCanvas.width = activeWidth;
+      targetCanvas.height = activeHeight;
+
+      targetCtx.save();
+
+      // Effect: Invert
+      targetCtx.filter = cameraEffect === 1 ? 'invert(1)' : 'none';
+
+      if (cameraEffect === 0 || cameraEffect === 1 || cameraEffect === 3) {
+        targetCtx.drawImage(sourceImage, sx, sy, sWidth, sHeight, 0, 0, activeWidth, activeHeight);
+      } else if (cameraEffect === 2) {
+        // Spiegel-Zwilling effect with custom split factor (no squeezing, no black margins)
+        const xSplit = effectCenterX * activeWidth;
+        
+        // 1. Draw normal image on the left [0, xSplit]
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(0, 0, xSplit, activeHeight);
+        targetCtx.clip();
+        targetCtx.drawImage(sourceImage, sx, sy, sWidth, sHeight, 0, 0, activeWidth, activeHeight);
+        targetCtx.restore();
+
+        // 2. Draw mirrored image in the middle [xSplit, 2 * xSplit]
+        const xEndMirror = Math.min(2 * xSplit, activeWidth);
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(xSplit, 0, xEndMirror - xSplit, activeHeight);
+        targetCtx.clip();
+        targetCtx.translate(2 * xSplit, 0);
+        targetCtx.scale(-1, 1);
+        targetCtx.drawImage(sourceImage, sx, sy, sWidth, sHeight, 0, 0, activeWidth, activeHeight);
+        targetCtx.restore();
+
+        // 3. Draw remaining normal image on the right [2 * xSplit, activeWidth]
+        if (2 * xSplit < activeWidth) {
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.rect(2 * xSplit, 0, activeWidth - 2 * xSplit, activeHeight);
+          targetCtx.clip();
+          targetCtx.translate(2 * xSplit, 0);
+          targetCtx.drawImage(sourceImage, sx, sy, sWidth, sHeight, 0, 0, activeWidth, activeHeight);
+          targetCtx.restore();
+        }
+      }
+      targetCtx.restore();
+
+      const imageData = targetCtx.getImageData(0, 0, activeWidth, activeHeight);
+      const data = imageData.data;
+
+      // Look-Up Table for Contrast / Brightness Curves
+      const lut = new Uint8Array(256);
+      const gamma = Math.pow(5, (printThreshold - 128) / 128);
+      for (let i = 0; i < 256; i++) {
+        let val = i;
+        for (let p = 0; p < curvePoints.length - 1; p++) {
+          if (i >= curvePoints[p].x && i <= curvePoints[p + 1].x) {
+            const t = (i - curvePoints[p].x) / (curvePoints[p + 1].x - curvePoints[p].x);
+            val = curvePoints[p].y + t * (curvePoints[p + 1].y - curvePoints[p].y);
+            break;
+          }
+        }
+        val = 255 * Math.pow(Math.max(0, Math.min(255, val)) / 255, gamma);
+        lut[i] = Math.max(0, Math.min(255, val));
+      }
+
+      const grayData = new Float32Array(activeWidth * activeHeight);
+
+      if (cameraEffect === 3) {
+        // Fisheye effect
+        const centerX = effectCenterX * activeWidth;
+        const centerY = effectCenterY * activeHeight;
+        const maxRadius = Math.min(activeWidth, activeHeight) * 0.55;
+
+        for (let y = 0; y < activeHeight; y++) {
+          for (let x = 0; x < activeWidth; x++) {
+            let srcX = x;
+            let srcY = y;
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < maxRadius && distance > 0) {
+              const rSrc = distance * Math.pow(distance / maxRadius, 0.7);
+              const scale = rSrc / distance;
+              srcX = Math.round(centerX + dx * scale);
+              srcY = Math.round(centerY + dy * scale);
+            }
+            srcX = Math.max(0, Math.min(activeWidth - 1, srcX));
+            srcY = Math.max(0, Math.min(activeHeight - 1, srcY));
+            const srcIdx = (srcY * activeWidth + srcX) * 4;
+            const destIdx = y * activeWidth + x;
+            grayData[destIdx] = lut[data[srcIdx]] * 0.299 + lut[data[srcIdx + 1]] * 0.587 + lut[data[srcIdx + 2]] * 0.114;
+          }
+        }
+      } else {
+        // Grayscale conversion
+        for (let i = 0; i < data.length; i += 4) {
+          grayData[i / 4] = lut[data[i]] * 0.299 + lut[data[i + 1]] * 0.587 + lut[data[i + 2]] * 0.114;
+        }
+      }
+
+      // Anti dot-gain: Laplacian highpass sharpening
+      const workingData = new Float32Array(activeWidth * activeHeight);
+      for (let y = 0; y < activeHeight; y++) {
+        for (let x = 0; x < activeWidth; x++) {
+          const idx = y * activeWidth + x;
+          if (y === 0 || y === activeHeight - 1 || x === 0 || x === activeWidth - 1) {
+            workingData[idx] = grayData[idx];
+          } else {
+            const edges = grayData[idx - 1] + grayData[idx + 1] + grayData[idx - activeWidth] + grayData[idx + activeWidth];
+            const laplacian = (grayData[idx] * 4) - edges;
+            workingData[idx] = Math.max(0, Math.min(255, grayData[idx] + laplacian * 0.1));
+          }
+        }
+      }
+
+      // Dithering Algorithms
+      if (isDithering) {
+        const bayerMatrix = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5]
+        ];
+        
+        for (let y = 0; y < activeHeight; y++) {
+          for (let x = 0; x < activeWidth; x++) {
+            const idx = y * activeWidth + x;
+            
+            // Jitter to reduce worming artifacts
+            const bayerVal = (bayerMatrix[y % 4][x % 4] - 7.5) * 1.5;
+            const jitter = ditherAlgorithm === 'floyd' ? bayerVal : 0;
+
+            const oldPixel = workingData[idx];
+            const newPixel = (oldPixel + jitter) < 128 ? 0 : 255;
+            const err = oldPixel - newPixel;
+
+            workingData[idx] = newPixel;
+
+            // Error Diffusion
+            if (ditherAlgorithm === 'atkinson') {
+              const err8 = err / 8;
+              if (x + 1 < activeWidth) workingData[idx + 1] += err8;
+              if (x + 2 < activeWidth) workingData[idx + 2] += err8;
+              if (y + 1 < activeHeight) {
+                if (x - 1 >= 0) workingData[idx + activeWidth - 1] += err8;
+                workingData[idx + activeWidth] += err8;
+                if (x + 1 < activeWidth) workingData[idx + activeWidth + 1] += err8;
+              }
+              if (y + 2 < activeHeight) {
+                workingData[idx + 2 * activeWidth] += err8;
+              }
+            } else if (ditherAlgorithm === 'floyd') {
+              if (x + 1 < activeWidth) workingData[idx + 1] += err * (7 / 16);
+              if (y + 1 < activeHeight) {
+                if (x - 1 >= 0) workingData[idx + activeWidth - 1] += err * (3 / 16);
+                workingData[idx + activeWidth] += err * (5 / 16);
+                if (x + 1 < activeWidth) workingData[idx + activeWidth + 1] += err * (1 / 16);
+              }
+            } else if (ditherAlgorithm === 'sierra') {
+              if (x + 1 < activeWidth) workingData[idx + 1] += err * (2 / 4);
+              if (y + 1 < activeHeight) {
+                if (x - 1 >= 0) workingData[idx + activeWidth - 1] += err * (1 / 4);
+                workingData[idx + activeWidth] += err * (1 / 4);
+              }
+            }
+          }
+        }
+      } else {
+        // Hard thresholding (no dither)
+        for (let i = 0; i < workingData.length; i++) {
+          workingData[i] = workingData[i] < 128 ? 0 : 255;
+        }
+      }
+
+      // Simulate Dot-Gain behavior of thermal printers for local preview
+      const dotGainCurve = [255, 255, 255, 245, 210, 170, 130, 100, 80];
+      for (let y = 0; y < activeHeight; y++) {
+        for (let x = 0; x < activeWidth; x++) {
+          const idx = y * activeWidth + x;
+          let val = workingData[idx];
+
+          if (val === 255) {
+            let darkNeighbors = 0;
+            if (x > 0 && workingData[idx - 1] === 0) darkNeighbors++;
+            if (x < activeWidth - 1 && workingData[idx + 1] === 0) darkNeighbors++;
+            if (y > 0 && workingData[idx - activeWidth] === 0) darkNeighbors++;
+            if (y < activeHeight - 1 && workingData[idx + activeWidth] === 0) darkNeighbors++;
+            if (y > 0 && x > 0 && workingData[idx - activeWidth - 1] === 0) darkNeighbors++;
+            if (y > 0 && x < activeWidth - 1 && workingData[idx - activeWidth + 1] === 0) darkNeighbors++;
+            if (y < activeHeight - 1 && x > 0 && workingData[idx + activeWidth - 1] === 0) darkNeighbors++;
+            if (y < activeHeight - 1 && x < activeWidth - 1 && workingData[idx + activeWidth + 1] === 0) darkNeighbors++;
+
+            val = dotGainCurve[darkNeighbors];
+          }
+
+          const dataIdx = idx * 4;
+          data[dataIdx] = val;
+          data[dataIdx + 1] = val;
+          data[dataIdx + 2] = val;
+        }
+      }
+      targetCtx.putImageData(imageData, 0, 0);
+      
+      if (targetCanvas === canvas && loadedImage) {
+        drawVisualHelpers(targetCanvas);
+      }
+    }
+
+    // Throttled slider threshold update
+    setInterval(() => {
+      if (printThreshold !== uiPrintThreshold) {
+        printThreshold = uiPrintThreshold;
+        if (loadedImage) {
+          renderPrintImageToCanvas(loadedImage, canvas);
+        }
+      }
+    }, 80);
+
+    // Event Listeners for UI
+    thresholdSlider.addEventListener('input', (e) => {
+      uiPrintThreshold = parseInt(e.target.value, 10);
+    });
+
+    sliderContainer.addEventListener('dblclick', () => {
+      thresholdSlider.value = 128;
+      uiPrintThreshold = 128;
+      showToast('Helligkeit zurückgesetzt.');
+      if (loadedImage) {
+        renderPrintImageToCanvas(loadedImage, canvas);
+      }
+    });
+
+    // Options definitions for custom selection popup
+    const ditherOptions = [
+      { value: 'floyd', label: 'Floyd' },
+      { value: 'atkinson', label: 'Atkinson' },
+      { value: 'sierra', label: 'Sierra' },
+      { value: 'none', label: 'Kein' }
+    ];
+
+    const effectOptions = [
+      { value: '0', label: 'Normal' },
+      { value: '1', label: 'Negativ' },
+      { value: '2', label: 'Zwilling' },
+      { value: '3', label: 'Fisheye' }
+    ];
+
+    const selectionModal = document.getElementById('selectionModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOptionsContainer = document.getElementById('modalOptionsContainer');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+    function openSelectionModal(title, options, currentValue, onSelect) {
+      modalTitle.innerText = title;
+      modalOptionsContainer.innerHTML = '';
+      
+      options.forEach(opt => {
+        const optEl = document.createElement('div');
+        optEl.className = 'modal-option';
+        optEl.innerText = opt.label;
+        if (opt.value === String(currentValue)) {
+          optEl.classList.add('selected');
+        }
+        
+        optEl.addEventListener('click', () => {
+          onSelect(opt.value, opt.label);
+          closeSelectionModal();
+        });
+        
+        modalOptionsContainer.appendChild(optEl);
+      });
+      
+      selectionModal.classList.remove('hidden');
+    }
+
+    function closeSelectionModal() {
+      selectionModal.classList.add('hidden');
+    }
+
+    modalCloseBtn.addEventListener('click', closeSelectionModal);
+    selectionModal.addEventListener('click', (e) => {
+      if (e.target === selectionModal) {
+        closeSelectionModal();
+      }
+    });
+
+    // Custom Dither Selector Button
+    const ditherSelectorBtn = document.getElementById('ditherSelectorBtn');
+    ditherSelectorBtn.addEventListener('click', () => {
+      const activeVal = isDithering ? ditherAlgorithm : 'none';
+      openSelectionModal('WAEHLE RASTERUNG:', ditherOptions, activeVal, (val, label) => {
+        ditherSelectorBtn.innerText = label.toUpperCase();
+        if (val === 'none') {
+          isDithering = false;
+          document.getElementById('receiptDitherText').innerText = 'KEIN';
+          showToast('RASTER: KEINES');
+        } else {
+          isDithering = true;
+          ditherAlgorithm = val;
+          document.getElementById('receiptDitherText').innerText = val.toUpperCase();
+          showToast(`Rasterung: ${label}`);
+        }
+        if (loadedImage) {
+          renderPrintImageToCanvas(loadedImage, canvas);
+        }
+      });
+    });
+
+    // Custom Effect Selector Button
+    const effectSelectorBtn = document.getElementById('effectSelectorBtn');
+    effectSelectorBtn.addEventListener('click', () => {
+      openSelectionModal('WAEHLE EFFEKT:', effectOptions, cameraEffect, (val, label) => {
+        effectSelectorBtn.innerText = label.toUpperCase();
+        cameraEffect = parseInt(val, 10);
+        showToast(`Effekt: ${label}`);
+        if (loadedImage) {
+          renderPrintImageToCanvas(loadedImage, canvas);
+        }
+      });
+    });
+
+    // Print button click handler
+    printBtn.addEventListener('click', async () => {
+      if (!loadedImage || isPrinting) return;
+      isPrinting = true;
+      printBtn.disabled = true;
+      showToast('Bon wird verarbeitet & gedruckt...');
+      
+      // Start thermal print-out animation
+      const receiptPage = document.querySelector('.receipt-page');
+      receiptPage.classList.add('printing');
+      
+      const startTime = Date.now();
+      
+      const tempCanvas = document.createElement('canvas');
+      renderPrintImageToCanvas(loadedImage, tempCanvas);
+      const dataUrl = tempCanvas.toDataURL('image/png');
+
+      let printSuccess = false;
+      let errorMessage = '';
+
+      try {
+        const res = await fetch('/api/print', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: dataUrl,
+            printerWidth: printerWidth
+          })
+        });
+        
+        const data = await res.json();
+        if (res.ok) {
+          printSuccess = true;
+        } else {
+          errorMessage = data.error || 'Druckfehler.';
+        }
+      } catch (err) {
+        errorMessage = 'Fehler bei der Verbindung zum Druckserver.';
+      }
+
+      // Ensure the animation finishes sliding off the top (takes 1.2s = 1200ms)
+      const elapsed = Date.now() - startTime;
+      const remainingTime = Math.max(0, 1200 - elapsed);
+      
+      setTimeout(() => {
+        if (printSuccess) {
+          showToast('BON GEDRUCKT!', 'success');
+        } else {
+          showToast(errorMessage || 'Fehler beim Drucken.', 'error');
+        }
+
+        // Instantly hide and position at the bottom
+        receiptPage.classList.add('hidden-fade');
+        receiptPage.classList.remove('printing');
+        
+        // Reset the image and controls to starting state
+        loadedImage = null;
+        canvas.classList.remove('visible');
+        uploadPlaceholder.style.display = 'flex';
+        printBtn.disabled = true;
+        
+        cameraEffect = 0;
+        effectCenterX = 0.5;
+        effectCenterY = 0.5;
+        isDithering = true;
+        ditherAlgorithm = 'floyd';
+        
+        document.getElementById('effectSelectorBtn').innerText = 'NORMAL';
+        document.getElementById('ditherSelectorBtn').innerText = 'FLOYD';
+
+        // Trigger reflow to apply instant jump to bottom
+        void receiptPage.offsetWidth;
+        
+        // Smoothly slide back in from the bottom
+        receiptPage.classList.remove('hidden-fade');
+        
+        isPrinting = false;
+      }, remainingTime);
+    });
+
+    // Draw visual control/guidelines on the screen canvas
+    function drawVisualHelpers(targetCanvas) {
+      const targetCtx = targetCanvas.getContext('2d');
+      if (!targetCtx) return;
+
+      targetCtx.save();
+      targetCtx.strokeStyle = '#000000';
+      targetCtx.lineWidth = 2;
+      targetCtx.setLineDash([6, 4]);
+      
+      // White shadow/outline behind dashed line for high visibility on any background
+      targetCtx.shadowColor = '#ffffff';
+      targetCtx.shadowBlur = 4;
+
+      if (cameraEffect === 2) {
+        // Zwilling split line
+        const xSplit = effectCenterX * targetCanvas.width;
+        targetCtx.beginPath();
+        targetCtx.moveTo(xSplit, 0);
+        targetCtx.lineTo(xSplit, targetCanvas.height);
+        targetCtx.stroke();
+
+        // Drag handle at the center
+        targetCtx.beginPath();
+        targetCtx.arc(xSplit, effectCenterY * targetCanvas.height, 10, 0, 2 * Math.PI);
+        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        targetCtx.fill();
+        targetCtx.setLineDash([]); // solid line for border
+        targetCtx.stroke();
+      } else if (cameraEffect === 3) {
+        // Fisheye dashed circle
+        const cx = effectCenterX * targetCanvas.width;
+        const cy = effectCenterY * targetCanvas.height;
+        const radius = Math.min(targetCanvas.width, targetCanvas.height) * 0.12;
+
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, radius, 0, 2 * Math.PI);
+        targetCtx.stroke();
+
+        // Crosshair dot
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, 3, 0, 2 * Math.PI);
+        targetCtx.fillStyle = '#000000';
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    // Drag-and-drop center point logic
+    let isDragging = false;
+
+    function handleDragStart(e) {
+      if (!loadedImage || (cameraEffect !== 2 && cameraEffect !== 3)) return;
+      isDragging = true;
+      handleDragMove(e);
+    }
+
+    function handleDragMove(e) {
+      if (!isDragging || !loadedImage) return;
+      
+      const rect = canvas.getBoundingClientRect();
+      let clientX, clientY;
+      
+      if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      } else {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      }
+      
+      let x = (clientX - rect.left) / rect.width;
+      let y = (clientY - rect.top) / rect.height;
+      
+      // Clamp values between 0.0 and 1.0
+      x = Math.max(0, Math.min(1, x));
+      y = Math.max(0, Math.min(1, y));
+      
+      effectCenterX = x;
+      effectCenterY = y;
+      
+      renderPrintImageToCanvas(loadedImage, canvas);
+    }
+
+    function handleDragEnd() {
+      isDragging = false;
+    }
+
+    // Canvas drag-and-drop listener bindings
+    canvas.addEventListener('mousedown', handleDragStart);
+    window.addEventListener('mousemove', handleDragMove);
+    window.addEventListener('mouseup', handleDragEnd);
+
+    // Support touch devices (mobiles)
+    canvas.addEventListener('touchstart', (e) => {
+      if (loadedImage && (cameraEffect === 2 || cameraEffect === 3)) {
+        e.preventDefault(); // prevent touch drag scroll
+        handleDragStart(e);
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (isDragging) {
+        e.preventDefault();
+        handleDragMove(e);
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchend', handleDragEnd);
+
+    // Start everything
+    async function loadPrinterConfig() {
+      try {
+        const res = await fetch('/api/config');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.printerWidth) {
+            printerWidth = data.printerWidth;
+            document.getElementById('receiptWidthText').innerText = printerWidth;
+            console.log("Loaded printer width from server: " + printerWidth + " px");
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load printer config", err);
+      }
+    }
+
+    loadPrinterConfig();
+
+    // Privacy Modal Logic
+    const privacyModal = document.getElementById('privacyModal');
+    const privacyAcceptBtn = document.getElementById('privacyAcceptBtn');
+
+    if (!localStorage.getItem('bonKameraPrivacyAccepted')) {
+      privacyModal.classList.remove('hidden');
+    }
+
+    privacyAcceptBtn.addEventListener('click', () => {
+      localStorage.setItem('bonKameraPrivacyAccepted', 'true');
+      privacyModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
+pt>
+</body>
+</html>

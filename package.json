@@ -1,0 +1,16 @@
+{
+  "name": "bon-kamera-standalone",
+  "version": "1.0.0",
+  "description": "Eigenständige Bon-Kamera App mit Live-Vorschau und Dashboard",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.33.4"
+  }
+}
